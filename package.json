@@ -7,7 +7,15 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "cf:create": "wrangler pages project create ip-as-logo-studio --production-branch main",
+    "cf:dev": "wrangler pages dev public",
+    "cf:deploy": "wrangler pages deploy public --project-name ip-as-logo-studio",
     "test": "node --test"
   },
-  "engines": { "node": "22.x" }
+  "engines": {
+    "node": "22.x"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
 }

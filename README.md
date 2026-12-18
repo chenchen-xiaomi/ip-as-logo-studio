@@ -11,9 +11,25 @@
 - 作品管理：图片下载、完整提示词复制、IndexedDB 本地作品库、删除和 JSON 备份。
 - 引擎配置：支持服务端 OPENAI_API_KEY，也支持浏览器当前会话临时填写密钥。
 
+## Cloudflare Pages 部署
+
+项目通过 Cloudflare Pages 托管静态页面和 Functions API。公开体验版不使用站点所有者的 OpenAI Key；每位访客在设置中临时填写自己的 Key，Key 随单次请求转发，不会写入作品库或服务端环境变量。
+
+在线体验：[ip-as-logo-studio.pages.dev](https://ip-as-logo-studio.pages.dev)
+
+~~~bash
+npm install
+# 首次部署创建 Pages 项目
+npm run cf:create
+# 本地模拟 Pages Functions
+npm run cf:dev
+# 发布；先设置 CLOUDFLARE_API_TOKEN
+npm run cf:deploy
+~~~
+
 ## Vercel 部署
 
-项目内含 Vercel 静态站点和无状态 API 函数配置。可在 Vercel 中导入项目根目录部署。公开体验版不使用站点所有者的 OpenAI Key；每位访客在设置中临时填写自己的 Key，Key 随单次请求转发，不会写入作品库或服务端环境变量。
+项目也保留 Vercel 静态站点和 API 函数配置，可在 Vercel 中导入项目根目录部署。
 
 
 ## 启动
