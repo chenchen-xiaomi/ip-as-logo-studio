@@ -1,8 +1,25 @@
 import { assignCandidates, buildDirections } from './core.js';
 
-const state = { brief: null, directions: [], candidates: [], apiKey: '', serverConfigured: false, model: 'gpt-image-2' };
+const state = { brief: null, directions: [], candidates: [], textModels: [], imageModels: [], textModel: '', imageModel: '' };
 const id = (key) => document.getElementById(key);
 const esc = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function renderModelOptions(elementId, models, preferred) {
+  const select = id(elementId);
+  const ready = models.filter((model) => model.ready);
+  select.innerHTML = models.length
+    ? models.map((model) => '<option value="' + esc(model.id) + '" ' + (model.ready ? '' : 'disabled') + '>' + esc(model.label) + (model.ready ? '' : '（暂不可用）') + '</option>').join('')
+    : '<option value="">暂无可用模型</option>';
+  select.disabled = ready.length === 0;
+  select.value = ready.some((model) => model.id === preferred) ? preferred : (ready[0]?.id || '');
+  return select.value;
+}
+
+function updateEngineLabel() {
+  const text = state.textModels.find((model) => model.id === state.textModel)?.label;
+  const image = state.imageModels.find((model) => model.id === state.imageModel)?.label;
+  id('engine-label').textContent = text && image ? text + ' · ' + image : (text || image || '模型暂不可用');
+}
 
 function database() {
   return new Promise((resolve, reject) => {
@@ -56,10 +73,23 @@ function setStep(number) {
   id('step-two').classList.toggle('active', number === 2); id('step-two').classList.toggle('complete', number > 2);
   id('step-three').classList.toggle('active', number === 3); id('step-three').classList.toggle('complete', number > 3);
 }
-id('brief-form').addEventListener('submit', (event) => {
+id('brief-form').addEventListener('submit', async (event) => {
   event.preventDefault(); state.brief = { productName: id('product-name').value.trim(), productDesc: id('product-desc').value.trim(), audience: id('audience').value.trim(), personality: id('personality').value, subject: id('subject').value.trim(), backgroundId: id('background-color').value };
   if (!state.brief.productName || !state.brief.productDesc) return toast('请补充产品名称和产品介绍。', true);
-  state.directions = buildDirections(state.brief); state.candidates = []; renderDirections();
+  const submit = event.currentTarget.querySelector('[type="submit"]'); const originalLabel = submit.innerHTML;
+  submit.disabled = true; submit.textContent = '正在构思角色方向…';
+  try {
+    const response = await fetch('/api/directions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief: state.brief, model: state.textModel }) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(result.directions)) throw new Error(result.error || '文本模型暂时不可用。');
+    state.directions = result.directions;
+  } catch {
+    state.directions = buildDirections(state.brief);
+    toast('文本模型暂不可用，已用内置方向继续。');
+  } finally {
+    submit.disabled = false; submit.innerHTML = originalLabel;
+  }
+  state.candidates = []; renderDirections();
   id('direction-section').classList.remove('hidden'); id('results-section').classList.add('hidden'); setStep(2);
   id('direction-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
@@ -81,29 +111,28 @@ function renderResults() {
 async function generateOne(candidate) {
   candidate.status = 'pending'; candidate.error = ''; renderResults();
   try {
-    const headers = { 'content-type': 'application/json' }; if (state.apiKey) headers['x-openai-api-key'] = state.apiKey;
-    const response = await fetch('/api/generate', { method: 'POST', headers, body: JSON.stringify({ prompt: candidate.prompt }) });
+    const response = await fetch('/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: candidate.prompt, model: state.imageModel }) });
     const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || '图片服务暂时无法完成请求。');
-    candidate.image = result.image; candidate.model = result.model || state.model; candidate.status = 'done';
+    candidate.image = result.image; candidate.model = result.model || state.imageModel; candidate.status = 'done';
   } catch (error) { candidate.status = 'error'; candidate.error = error.message || '无法生成图片。'; }
   renderResults();
 }
 id('generate-batch').addEventListener('click', async () => {
   const chosen = state.directions.filter((d) => d.selected); if (!chosen.length) return toast('至少选择一个角色方向。', true);
-  if (!state.serverConfigured && !state.apiKey) { toast('先连接图片引擎，再开始生成。'); return openSettings(); }
+  if (!state.imageModels.some((model) => model.id === state.imageModel && model.ready)) { toast('当前图片模型不可用，请在设置中选择已启用模型。', true); return openSettings(); }
   state.candidates = assignCandidates(chosen).map((c) => ({ ...c, status: 'pending', image: '', saved: false, error: '' }));
   setStep(3); id('results-title').textContent = '正在把灵感变成图像'; id('results-section').classList.remove('hidden'); renderResults();
   id('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   await Promise.all(state.candidates.map(generateOne)); id('results-title').textContent = '看看你的新伙伴'; setStep(4);
 });
 
-function openSettings() { id('api-key').value = state.apiKey; id('settings-dialog').showModal(); }
+function openSettings() { id('text-model').value = state.textModel; id('image-model').value = state.imageModel; id('settings-dialog').showModal(); }
 function filename(name) { return String(name || 'mascot').replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 50) || 'mascot'; }
 function download(image, name) { const a = document.createElement('a'); a.href = image; a.download = filename(name) + '.png'; document.body.append(a); a.click(); a.remove(); }
 function currentCandidate(key) { return state.candidates.find((c) => c.id === key); }
 async function saveCandidate(c) {
   try {
-    await putWork({ id: Date.now() + '-' + c.id + '-' + Math.random().toString(36).slice(2, 7), image: c.image, productName: state.brief.productName, subject: c.direction.subject, direction: c.direction.title, prompt: c.prompt, model: c.model || state.model, createdAt: Date.now() });
+    await putWork({ id: Date.now() + '-' + c.id + '-' + Math.random().toString(36).slice(2, 7), image: c.image, productName: state.brief.productName, subject: c.direction.subject, direction: c.direction.title, prompt: c.prompt, model: c.model || state.imageModel, createdAt: Date.now() });
     c.saved = true; renderResults(); await updateLibraryCount(); toast('已保存到此设备的作品库。');
   } catch { toast('此设备存储空间不足，作品没有保存。', true); }
 }
@@ -140,10 +169,20 @@ function setView(view) {
 }
 
 id('settings-open').addEventListener('click', openSettings); id('mobile-settings').addEventListener('click', openSettings);
-id('save-settings').addEventListener('click', () => { state.apiKey = id('api-key').value.trim(); id('engine-label').textContent = state.serverConfigured || state.apiKey ? '已连接 · ' + state.model : '尚未连接图片引擎'; id('settings-dialog').close(); toast(state.serverConfigured || state.apiKey ? '图片引擎已准备好。' : '已清除当前会话密钥。'); });
-id('clear-key').addEventListener('click', () => { id('api-key').value = ''; state.apiKey = ''; id('engine-label').textContent = state.serverConfigured ? '已连接 · ' + state.model : '尚未连接图片引擎'; toast('密钥已从当前会话清除。'); });
-id('toggle-key').addEventListener('click', () => { id('api-key').type = id('api-key').type === 'password' ? 'text' : 'password'; });
+id('save-settings').addEventListener('click', () => {
+  state.textModel = id('text-model').value; state.imageModel = id('image-model').value;
+  try { localStorage.setItem('ip-as-logo-text-model', state.textModel); localStorage.setItem('ip-as-logo-image-model', state.imageModel); } catch {}
+  updateEngineLabel(); id('settings-dialog').close(); toast('模型选择已保存到此浏览器。');
+});
 id('new-project').addEventListener('click', resetProject); id('library-new').addEventListener('click', resetProject); id('empty-create').addEventListener('click', resetProject); id('export-library').addEventListener('click', exportLibrary);
 document.querySelectorAll('[data-view]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); setView(link.dataset.view); }));
-fetch('/api/status').then((r) => r.json()).then((info) => { state.serverConfigured = Boolean(info.configured); state.model = info.model || state.model; id('engine-label').textContent = state.serverConfigured ? '已连接 · ' + state.model : '尚未连接图片引擎'; }).catch(() => toast('无法连接本地服务，请确认工作室仍在运行。', true));
+fetch('/api/status').then((r) => r.json()).then((info) => {
+  state.textModels = Array.isArray(info.textModels) ? info.textModels : [];
+  state.imageModels = Array.isArray(info.imageModels) ? info.imageModels : [];
+  let savedText = ''; let savedImage = '';
+  try { savedText = localStorage.getItem('ip-as-logo-text-model') || ''; savedImage = localStorage.getItem('ip-as-logo-image-model') || ''; } catch {}
+  state.textModel = renderModelOptions('text-model', state.textModels, savedText || info.defaultTextModel);
+  state.imageModel = renderModelOptions('image-model', state.imageModels, savedImage || info.defaultImageModel);
+  updateEngineLabel();
+}).catch(() => toast('无法连接模型服务，请稍后刷新页面。', true));
 updateLibraryCount();

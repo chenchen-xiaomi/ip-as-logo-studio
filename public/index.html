@@ -62,14 +62,14 @@
                   <label class="field"><span>品牌想给人的感觉</span><div class="select-wrap"><select id="personality" name="personality"><option>温暖亲和</option><option>聪明灵动</option><option>平静可靠</option><option>活泼有趣</option><option>自然松弛</option></select><span>⌄</span></div></label>
                   <label class="field"><span>角色画布背景色</span><div class="select-wrap"><select id="background-color" name="backgroundColor"><option value="mist">雾蓝</option><option value="cream">奶油白</option><option value="sage">鼠尾草</option><option value="lilac">淡藤紫</option><option value="peach">杏子粉</option><option value="butter">浅麦黄</option><option value="teal">海盐绿</option></select><span>⌄</span></div></label>
                 </div>
-                <div class="form-footer"><span class="tiny-lock">♧ 你的产品信息仅用于创作提示</span><button type="submit" class="button button-primary">为我想想角色方向 <span>↗</span></button></div>
+            <div class="form-footer"><span class="tiny-lock">产品资料会发送给所选文本模型用于构思方向</span><button type="submit" class="button button-primary">为我想想角色方向 <span>↗</span></button></div>
               </form>
             </section>
 
             <section class="direction-section hidden" id="direction-section" aria-labelledby="direction-title">
               <div class="section-title-row"><div><div class="section-kicker">第二步 <span>·</span> 选择一个故事方向</div><h2 id="direction-title">这三个小伙伴，哪个最像你？</h2><p>方向各有不同的性格与记忆点。选一个，或全部带回家。</p></div><button type="button" id="edit-brief" class="text-button">← 修改产品介绍</button></div>
               <div id="direction-grid" class="direction-grid"></div>
-              <div class="direction-footer"><div><div class="selection-count"><span id="selected-directions">3</span> 个方向已选 <span class="muted-dot">·</span> 每个方向生成 2 个独立变化</div><small class="generation-note">每张图会独立请求一次图片生成服务，费用依你的服务商账户而定。</small></div><button type="button" id="generate-batch" class="button button-primary button-large">生成 6 张角色图 <span>✦</span></button></div>
+              <div class="direction-footer"><div><div class="selection-count"><span id="selected-directions">3</span> 个方向已选 <span class="muted-dot">·</span> 每个方向生成 2 个独立变化</div><small class="generation-note">每张图单独调用一次图片模型；共享体验额度有限，重新生成也会再次调用。</small></div><button type="button" id="generate-batch" class="button button-primary button-large">生成 6 张角色图 <span>✦</span></button></div>
             </section>
 
             <section class="results-section hidden" id="results-section" aria-labelledby="results-title">
@@ -88,10 +88,11 @@
 
     <dialog id="settings-dialog" class="settings-dialog">
       <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
-      <div class="dialog-icon">✳</div><div class="section-kicker">工作室设置</div><h2>连接图片引擎</h2><p>图片由 OpenAI 图像 API 生成。你可以在此设备临时填写 API Key，关闭标签页后会自动清除；也可以在启动服务前设置环境变量。</p>
-      <label class="field settings-key-field"><span>OpenAI API Key</span><div class="password-wrap"><input type="password" id="api-key" autocomplete="off" placeholder="sk-…" /><button id="toggle-key" type="button" aria-label="显示密钥">◉</button></div></label>
-      <div class="settings-info"><span>◇</span><p>密钥只用于从浏览器向本地服务发起图片请求，不会保存到作品库或写入磁盘。</p></div>
-      <div class="dialog-actions"><button id="clear-key" type="button" class="text-button">清除密钥</button><button id="save-settings" type="button" class="button button-primary">完成</button></div>
+      <div class="dialog-icon">✳</div><div class="section-kicker">工作室设置</div><h2>选择创作模型</h2><p>工作室通过服务端连接 SenseNova 与 Agnes。你无需提供自己的 API Key；当前可用模型和共享额度以服务端状态为准。</p>
+      <label class="field"><span>角色方向文本模型</span><div class="select-wrap"><select id="text-model"></select><span>⌄</span></div></label>
+      <label class="field"><span>角色图片模型</span><div class="select-wrap"><select id="image-model"></select><span>⌄</span></div></label>
+      <div class="settings-info"><span>◇</span><p>产品介绍会发送给所选文本模型；生成图片时，完整图像提示词会发送给所选图片模型。作品保存在此浏览器。</p></div>
+      <div class="dialog-actions"><span></span><button id="save-settings" type="button" class="button button-primary">保存选择</button></div>
     </dialog>
     <div class="toast-region" id="toast-region" aria-live="polite"></div>
   </body>
