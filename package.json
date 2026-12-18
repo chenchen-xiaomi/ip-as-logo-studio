@@ -10,6 +10,7 @@
     "cf:create": "wrangler pages project create logo-design-studio --production-branch main",
     "cf:dev": "wrangler pages dev public",
     "cf:deploy": "wrangler pages deploy public --project-name logo-design-studio",
+    "cf:redirect:legacy": "wrangler pages deploy . --project-name ip-as-logo-studio --cwd legacy-redirects",
     "test": "node --test"
   },
   "engines": {

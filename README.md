@@ -2,7 +2,7 @@
 
 **把产品故事变成品牌角色。** Logo Design Studio 是一款面向品牌创作者的网页工具：填写产品信息，探索三个角色设计方向，再用图像模型生成方形角色候选。它参考 [IP as Logo Skill](https://github.com/s1dashu/ip-as-logo-skill) 的角色设计方法，并将流程整理成可直接体验的创作工作台。
 
-在线体验：[logo-design-studio.pages.dev](https://logo-design-studio.pages.dev) · 项目介绍：[ABOUT.md](ABOUT.md)
+在线体验：[logo-design-studio.pages.dev](https://logo-design-studio.pages.dev) · 项目介绍：[ABOUT.md](ABOUT.md)。旧的 Pages 地址会跳转到新站。
 
 ## 适合谁
 
