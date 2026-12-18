@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ef" />
+    <meta name="description" content="从产品故事出发，设计并生成亲切、简洁的品牌角色。" />
+    <title>小像工作室 · IP as Logo</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#home" aria-label="小像工作室首页">
+          <span class="brand-mark"><span></span><span></span></span>
+          <span class="brand-name">小像<span>工作室</span></span>
+        </a>
+        <div class="workspace-label">工作空间</div>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="#create" class="nav-link active" data-view="create"><span class="nav-icon sparkle">✳</span>新建角色</a>
+          <a href="#library" class="nav-link" data-view="library"><span class="nav-icon">▦</span>我的作品<span class="nav-count" id="library-count">0</span></a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-note">
+          <div class="note-icon">✦</div>
+          <p>好角色，<br />从一个好故事开始。</p>
+          <span>把品牌气质，变成可爱的陪伴。</span>
+        </div>
+        <div class="sidebar-bottom">
+          <button class="profile-button" id="settings-open" type="button">
+            <span class="avatar">小</span><span class="profile-copy"><strong>本地工作区</strong><small id="engine-label">尚未连接图片引擎</small></span><span class="settings-glyph">⚙</span>
+          </button>
+          <span class="version">IP as Logo Studio <span>·</span> 本地优先</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="breadcrumb"><span>工作空间</span><i>/</i><strong id="breadcrumb-current">新建角色</strong></div>
+          <div class="topbar-actions"><span class="privacy-label"><span class="privacy-dot"></span>作品保存在此设备</span><button class="icon-button mobile-settings" id="mobile-settings" aria-label="打开设置">⚙</button></div>
+        </header>
+
+        <section class="view active" id="create-view" data-page="create">
+          <div class="page-wrap">
+            <div class="hero">
+              <div class="hero-copy"><div class="eyebrow"><span></span> BRAND CHARACTER STUDIO</div><h1>让品牌，<span>有一张可爱的脸。</span></h1><p>用几句话讲讲你的产品，我们会为你找到一个值得喜欢的角色。</p></div>
+              <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-blob"><span class="art-ear left"></span><span class="art-ear right"></span><span class="art-eye eye-left"></span><span class="art-eye eye-right"></span><span class="art-cheek"></span></div><span class="art-star star-one">✳</span><span class="art-star star-two">✦</span><span class="art-label">meet your<br />new little friend</span></div>
+            </div>
+
+            <div class="stepper" aria-label="创作步骤"><div class="step active"><span>01</span><div><strong>讲讲你的产品</strong><small>让灵感有个起点</small></div></div><span class="step-line"></span><div class="step" id="step-two"><span>02</span><div><strong>挑选角色方向</strong><small>找到最对味的那一个</small></div></div><span class="step-line"></span><div class="step" id="step-three"><span>03</span><div><strong>收下你的角色</strong><small>生成并下载作品</small></div></div></div>
+
+            <section class="form-card" aria-labelledby="brief-title">
+              <div class="card-heading"><div><div class="section-kicker">第一步 <span>·</span> 给灵感一点背景</div><h2 id="brief-title">先介绍一下你的产品</h2><p>不必写得很正式，像讲给朋友听一样就好。</p></div><span class="optional-tag">约 1 分钟</span></div>
+              <form id="brief-form">
+                <div class="form-grid">
+                  <label class="field"><span>产品 / 品牌名称 <b>*</b></span><input id="product-name" name="productName" maxlength="80" placeholder="比如：一款帮人专注的白噪音 App" required /></label>
+                  <label class="field"><span>你希望角色是什么？<small>可选</small></span><input id="subject" name="subject" maxlength="32" placeholder="留空，让我们来推荐" /></label>
+                  <label class="field full"><span>它能帮人们做什么？ <b>*</b></span><textarea id="product-desc" name="productDesc" rows="3" maxlength="500" placeholder="比如：让独自在家工作的人，少一点分心，多一点平静的专注。" required></textarea><small class="field-hint">一句话也可以。越具体，角色就越有自己的性格。</small></label>
+                  <label class="field"><span>主要陪伴谁？</span><input id="audience" name="audience" maxlength="120" placeholder="比如：在家工作的自由职业者" /></label>
+                  <label class="field"><span>品牌想给人的感觉</span><div class="select-wrap"><select id="personality" name="personality"><option>温暖亲和</option><option>聪明灵动</option><option>平静可靠</option><option>活泼有趣</option><option>自然松弛</option></select><span>⌄</span></div></label>
+                  <label class="field"><span>角色画布背景色</span><div class="select-wrap"><select id="background-color" name="backgroundColor"><option value="mist">雾蓝</option><option value="cream">奶油白</option><option value="sage">鼠尾草</option><option value="lilac">淡藤紫</option><option value="peach">杏子粉</option><option value="butter">浅麦黄</option><option value="teal">海盐绿</option></select><span>⌄</span></div></label>
+                </div>
+                <div class="form-footer"><span class="tiny-lock">♧ 你的产品信息仅用于创作提示</span><button type="submit" class="button button-primary">为我想想角色方向 <span>↗</span></button></div>
+              </form>
+            </section>
+
+            <section class="direction-section hidden" id="direction-section" aria-labelledby="direction-title">
+              <div class="section-title-row"><div><div class="section-kicker">第二步 <span>·</span> 选择一个故事方向</div><h2 id="direction-title">这三个小伙伴，哪个最像你？</h2><p>方向各有不同的性格与记忆点。选一个，或全部带回家。</p></div><button type="button" id="edit-brief" class="text-button">← 修改产品介绍</button></div>
+              <div id="direction-grid" class="direction-grid"></div>
+              <div class="direction-footer"><div><div class="selection-count"><span id="selected-directions">3</span> 个方向已选 <span class="muted-dot">·</span> 每个方向生成 2 个独立变化</div><small class="generation-note">每张图会独立请求一次图片生成服务，费用依你的服务商账户而定。</small></div><button type="button" id="generate-batch" class="button button-primary button-large">生成 6 张角色图 <span>✦</span></button></div>
+            </section>
+
+            <section class="results-section hidden" id="results-section" aria-labelledby="results-title">
+              <div class="section-title-row results-heading"><div><div class="section-kicker">第三步 <span>·</span> 你的角色候选</div><h2 id="results-title">正在把灵感变成图像</h2><p id="results-subtitle">每张图都是独立生成的方形作品。</p></div><button type="button" id="new-project" class="button button-secondary">＋ 新建一组</button></div>
+              <div id="results-grid" class="results-grid"></div>
+            </section>
+            <footer class="page-footer"><span>用一点想象，做一个好朋友。</span><span>由 IP as Logo Skill 的角色设计方法启发</span></footer>
+          </div>
+        </section>
+
+        <section class="view" id="library-view" data-page="library">
+          <div class="page-wrap library-wrap"><div class="library-header"><div><div class="eyebrow"><span></span> YOUR CREATIONS</div><h1>我的作品</h1><p>每一次灵感，都好好收在这里。</p></div><button type="button" class="button button-primary" id="library-new">＋ 开始新创作</button></div><div class="library-toolbar"><span id="library-description">保存在此浏览器的角色图像</span><button type="button" class="text-button" id="export-library">备份作品库 ↗</button></div><div class="library-grid" id="library-grid"></div><div class="empty-state hidden" id="library-empty"><div class="empty-doodle"><span></span></div><h2>这里还空空的</h2><p>做一个属于你的角色，它会出现在这里。</p><button class="button button-primary" id="empty-create">开始创作 <span>↗</span></button></div></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="settings-dialog" class="settings-dialog">
+      <form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form>
+      <div class="dialog-icon">✳</div><div class="section-kicker">工作室设置</div><h2>连接图片引擎</h2><p>图片由 OpenAI 图像 API 生成。你可以在此设备临时填写 API Key，关闭标签页后会自动清除；也可以在启动服务前设置环境变量。</p>
+      <label class="field settings-key-field"><span>OpenAI API Key</span><div class="password-wrap"><input type="password" id="api-key" autocomplete="off" placeholder="sk-…" /><button id="toggle-key" type="button" aria-label="显示密钥">◉</button></div></label>
+      <div class="settings-info"><span>◇</span><p>密钥只用于从浏览器向本地服务发起图片请求，不会保存到作品库或写入磁盘。</p></div>
+      <div class="dialog-actions"><button id="clear-key" type="button" class="text-button">清除密钥</button><button id="save-settings" type="button" class="button button-primary">完成</button></div>
+    </dialog>
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  </body>
+</html>
