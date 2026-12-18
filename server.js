@@ -75,5 +75,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, '::', () => {
-  console.log(`IP as Logo Studio is ready at http://localhost:${port}`);
+  console.log(`Logo Design Studio is ready at http://localhost:${port}`);
 });

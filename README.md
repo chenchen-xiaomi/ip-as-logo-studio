@@ -1,8 +1,8 @@
-# 小像工作室 · IP as Logo Studio
+# Logo Design Studio · 品牌角色设计工作室
 
-**把产品故事变成品牌角色。** 小像工作室是一款面向品牌创作者的网页工具：填写产品信息，探索三个角色设计方向，再用图像模型生成方形角色候选。它参考 [IP as Logo Skill](https://github.com/s1dashu/ip-as-logo-skill) 的角色设计方法，并将流程整理成可直接体验的创作工作台。
+**把产品故事变成品牌角色。** Logo Design Studio 是一款面向品牌创作者的网页工具：填写产品信息，探索三个角色设计方向，再用图像模型生成方形角色候选。它参考 [IP as Logo Skill](https://github.com/s1dashu/ip-as-logo-skill) 的角色设计方法，并将流程整理成可直接体验的创作工作台。
 
-在线体验：[ip-as-logo-studio.pages.dev](https://ip-as-logo-studio.pages.dev) · 项目介绍：[ABOUT.md](ABOUT.md)
+在线体验：[logo-design-studio.pages.dev](https://logo-design-studio.pages.dev) · 项目介绍：[ABOUT.md](ABOUT.md)
 
 ## 适合谁
 
@@ -70,7 +70,7 @@ npm run cf:dev
 
 ## Cloudflare Pages 部署
 
-项目已部署到 [ip-as-logo-studio.pages.dev](https://ip-as-logo-studio.pages.dev)。要在自己的 Cloudflare 账号部署：
+项目已部署到 [logo-design-studio.pages.dev](https://logo-design-studio.pages.dev)。要在自己的 Cloudflare 账号部署：
 
 ~~~bash
 npm install
@@ -83,7 +83,7 @@ npm run cf:deploy
 - <code>SENSENOVA_API_KEY</code>：启用 SenseNova 文本和图片模型。
 - <code>AGNES_API_KEY</code>：启用 Agnes 文本和图片模型。
 
-也可以用 <code>wrangler pages secret put SENSENOVA_API_KEY --project-name ip-as-logo-studio</code> 和 <code>wrangler pages secret put AGNES_API_KEY --project-name ip-as-logo-studio</code> 添加。不要将 Key 写进源码、README、<code>.env.example</code> 或 Git 提交。
+也可以用 <code>wrangler pages secret put SENSENOVA_API_KEY --project-name logo-design-studio</code> 和 <code>wrangler pages secret put AGNES_API_KEY --project-name logo-design-studio</code> 添加。不要将 Key 写进源码、README、<code>.env.example</code> 或 Git 提交。
 
 本地模拟 Pages Functions：
 
@@ -93,7 +93,7 @@ npm run cf:dev
 
 ## Vercel 部署
 
-仓库也保留了 Vercel 配置。导入项目后，在项目环境变量中设置 <code>SENSENOVA_API_KEY</code> 和/或 <code>AGNES_API_KEY</code>，再部署。只配置一种服务商时，对应的另一组模型会显示为不可用。
+GitHub 仓库：[chenchen-xiaomi/logo-design-studio](https://github.com/chenchen-xiaomi/logo-design-studio)。仓库也保留了 Vercel 配置。导入项目后，在项目环境变量中设置 <code>SENSENOVA_API_KEY</code> 和/或 <code>AGNES_API_KEY</code>，再部署。只配置一种服务商时，对应的另一组模型会显示为不可用。
 
 ## 项目结构
 

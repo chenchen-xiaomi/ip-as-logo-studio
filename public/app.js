@@ -21,13 +21,58 @@ function updateEngineLabel() {
   id('engine-label').textContent = text && image ? text + ' · ' + image : (text || image || '模型暂不可用');
 }
 
-function database() {
+const DATABASE_NAME = 'logo-design-studio';
+const LEGACY_DATABASE_NAME = 'ip-as-logo-studio';
+let legacyMigration;
+function openDatabase(name, createStore = false) {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('ip-as-logo-studio', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('works', { keyPath: 'id' });
+    const request = indexedDB.open(name, 1);
+    request.onupgradeneeded = (event) => {
+      if (createStore) request.result.createObjectStore('works', { keyPath: 'id' });
+      else if (event.oldVersion === 0) event.target.transaction.abort();
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
+}
+async function migrateLegacyWorks(db) {
+  let legacy;
+  try { legacy = await openDatabase(LEGACY_DATABASE_NAME); } catch { return; }
+  let works;
+  try {
+    works = await new Promise((resolve, reject) => {
+      const request = legacy.transaction('works').objectStore('works').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  } finally { legacy.close(); }
+  if (!works.length) return;
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('works', 'readwrite');
+    const store = tx.objectStore('works');
+    works.forEach((work) => store.put(work));
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('作品迁移失败'));
+  });
+}
+async function database() {
+  const db = await openDatabase(DATABASE_NAME, true);
+  legacyMigration ||= migrateLegacyWorks(db);
+  try { await legacyMigration; } catch (error) { db.close(); throw error; }
+  return db;
+}
+function savedModelPreference(name) {
+  try {
+    const key = 'logo-design-studio-' + name;
+    const legacyKey = 'ip-as-logo-' + name;
+    let value = localStorage.getItem(key);
+    if (!value) {
+      value = localStorage.getItem(legacyKey) || '';
+      if (value) localStorage.setItem(key, value);
+    }
+    return value;
+  } catch { return ''; }
 }
 async function allWorks() {
   const db = await database();
@@ -152,8 +197,8 @@ async function renderLibrary() {
 }
 async function exportLibrary() {
   try { const works = await allWorks(); if (!works.length) return toast('作品库还是空的。');
-    const blob = new Blob([JSON.stringify({ format: 'ip-as-logo-studio-library-v1', exportedAt: new Date().toISOString(), works }, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'ip-as-logo-library-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); URL.revokeObjectURL(url); toast('作品库备份已下载，包含图像和创作信息。');
+    const blob = new Blob([JSON.stringify({ format: 'logo-design-studio-library-v1', exportedAt: new Date().toISOString(), works }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'logo-design-studio-library-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); URL.revokeObjectURL(url); toast('作品库备份已下载，包含图像和创作信息。');
   } catch { toast('无法读取作品库。', true); }
 }
 id('library-grid').addEventListener('click', async (event) => {
@@ -171,7 +216,7 @@ function setView(view) {
 id('settings-open').addEventListener('click', openSettings); id('mobile-settings').addEventListener('click', openSettings);
 id('save-settings').addEventListener('click', () => {
   state.textModel = id('text-model').value; state.imageModel = id('image-model').value;
-  try { localStorage.setItem('ip-as-logo-text-model', state.textModel); localStorage.setItem('ip-as-logo-image-model', state.imageModel); } catch {}
+  try { localStorage.setItem('logo-design-studio-text-model', state.textModel); localStorage.setItem('logo-design-studio-image-model', state.imageModel); } catch {}
   updateEngineLabel(); id('settings-dialog').close(); toast('模型选择已保存到此浏览器。');
 });
 id('new-project').addEventListener('click', resetProject); id('library-new').addEventListener('click', resetProject); id('empty-create').addEventListener('click', resetProject); id('export-library').addEventListener('click', exportLibrary);
@@ -179,8 +224,7 @@ document.querySelectorAll('[data-view]').forEach((link) => link.addEventListener
 fetch('/api/status').then((r) => r.json()).then((info) => {
   state.textModels = Array.isArray(info.textModels) ? info.textModels : [];
   state.imageModels = Array.isArray(info.imageModels) ? info.imageModels : [];
-  let savedText = ''; let savedImage = '';
-  try { savedText = localStorage.getItem('ip-as-logo-text-model') || ''; savedImage = localStorage.getItem('ip-as-logo-image-model') || ''; } catch {}
+  const savedText = savedModelPreference('text-model'); const savedImage = savedModelPreference('image-model');
   state.textModel = renderModelOptions('text-model', state.textModels, savedText || info.defaultTextModel);
   state.imageModel = renderModelOptions('image-model', state.imageModels, savedImage || info.defaultImageModel);
   updateEngineLabel();
